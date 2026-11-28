@@ -8,19 +8,19 @@
 :root{color-scheme:dark;--bg:#07111f;--panel:#091a2bd9;--line:#9bbbd533;--cyan:#65d9e8;--muted:#91a8bb;--lime:#b8ed8a}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#eaf4fc;font-family:Inter,system-ui}#scene{position:fixed;inset:0}canvas{display:block}.top{position:fixed;z-index:2;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}.brand{font:800 22px 'Barlow Condensed';letter-spacing:2px}.brand small{display:block;font:10px 'DM Mono';color:var(--muted)}button,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:#eaf4fc;backdrop-filter:blur(12px)}button{padding:9px 12px;cursor:pointer}.hud{position:fixed;top:82px;left:16px;display:grid;grid-template-columns:repeat(2,100px);gap:7px;z-index:2;pointer-events:none}.metric,.panel{padding:10px}.metric{background:var(--panel);border:1px solid var(--line);border-radius:8px}.metric label{font:9px 'DM Mono';color:var(--muted)}.metric strong{display:block;font:700 23px 'Barlow Condensed'}.metric em{font:9px 'DM Mono';color:var(--cyan);font-style:normal}.phase{position:fixed;right:18px;top:86px;text-align:right;font:700 16px 'Barlow Condensed';z-index:2}.phase small{display:block;font:9px 'DM Mono';color:var(--muted)}.bottom{position:fixed;z-index:2;left:16px;right:16px;bottom:14px;display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:end}.panel h3{font:10px 'DM Mono';color:var(--cyan);margin:0 0 9px;letter-spacing:1px}.coach{font-size:12px;line-height:1.5;min-height:34px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls label{display:block;font:9px 'DM Mono';color:var(--muted);margin-bottom:5px}input{width:100%;accent-color:var(--cyan)}.actions{display:flex;gap:6px;flex-wrap:wrap}.yoke{display:none;position:fixed;z-index:3;right:16px;bottom:180px;width:90px;height:90px;border:1px solid #65d9e899;border-radius:50%;background:#07111f99;touch-action:none}.knob{position:absolute;left:29px;top:29px;width:30px;height:30px;border-radius:50%;background:linear-gradient(145deg,#8af0f4,#237c91)}@media(max-width:720px){.bottom{grid-template-columns:1fr 1fr;left:8px;right:8px;bottom:8px}.coachbox{grid-column:1/-1}.hud{top:68px;left:8px;grid-template-columns:repeat(2,78px)}.metric{padding:7px}.metric strong{font-size:19px}.top{left:10px;right:10px}.brand{font-size:18px}.yoke{display:block}.phase{top:70px;right:10px}.actions button{flex:1;font-size:10px}.panel{padding:8px}} 
 </style></head>
 <body><div id="scene"></div>
-<header class="top"><div class="brand">✈ FLIGHT DECK<small>GPT-6 FLIGHT DYNAMICS LAB · PROTOTYPE 0.1</small></div><div><button id="camera">CHASE CAM</button> <button id="reset">RESET</button></div></header>
+<header class="top"><div class="brand">✈ FLIGHT DECK<small>GPT-6 FLIGHT DYNAMICS LAB · FLIGHT SCENARIOS 0.2</small></div><div><button id="camera">CHASE CAM</button> <button id="reset">RESET</button></div></header>
 <section class="hud">
 <div class="metric"><label>AIRSPEED</label><strong id="speed">0<em> KT</em></strong></div><div class="metric"><label>ALTITUDE</label><strong id="alt">0<em> FT</em></strong></div>
 <div class="metric"><label>HEADING</label><strong id="heading">000<em>°</em></strong></div><div class="metric"><label>VERT SPEED</label><strong id="vs">0<em> FPM</em></strong></div>
 <div class="metric"><label>ANGLE OF ATTACK</label><strong id="aoa">0.0<em>°</em></strong></div><div class="metric"><label>BANK / PITCH</label><strong id="att">0 / 0<em>°</em></strong></div>
 </section><div class="phase" id="phase">PARKED<small id="condition">BRAKES SET · ENGINE IDLE</small></div>
 <div class="yoke" id="yoke"><div class="knob" id="knob"></div></div>
-<section class="bottom"><div class="panel coachbox"><h3>FLIGHT COACH · <span id="coachmode">ACTIVE</span></h3><div class="coach" id="coach">Release brakes, advance throttle and build airspeed along the runway. Rotate gently near 55 knots.</div></div>
+<section class="bottom"><div class="panel coachbox"><h3>FLIGHT COACH · <span id="coachmode">ACTIVE</span></h3><div class="coach" id="coach">Pre-flight: start the engine, release brakes, accelerate smoothly and rotate near 55 knots.</div></div>
 <div class="panel"><h3>FLIGHT CONTROLS</h3><div class="controls"><div><label>THROTTLE <output id="tout">0%</output></label><input id="throttle" type="range" min="0" max="100" value="0"></div><div><label>RUDDER <output id="rout">0%</output></label><input id="rudder" type="range" min="-100" max="100" value="0"></div></div></div>
-<div class="panel"><h3>SYSTEMS</h3><div class="actions"><button id="start">START</button><button id="brakes">BRAKES ON</button><button id="motion">MOTION</button></div></div></section>
+<div class="panel"><h3>SYSTEMS</h3><div class="actions"><button id="start">START ENGINE</button><button id="brakes">BRAKES ON</button><button id="motion">MOTION</button></div></div></section>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bb4ce);scene.fog=new THREE.Fog(0x8bb4ce,180,1100);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,3000);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;$('scene').appendChild(renderer.domElement);
@@ -29,32 +29,125 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(2200,2200),new THREE.MeshSta
 const runway=new THREE.Mesh(new THREE.BoxGeometry(34,.25,900),new THREE.MeshStandardMaterial({color:0x303b45,roughness:.95}));runway.position.set(0,.05,-280);runway.receiveShadow=true;scene.add(runway);
 const stripeMat=new THREE.MeshStandardMaterial({color:0xf1eee0});for(let z=-710;z<160;z+=38){const s=new THREE.Mesh(new THREE.BoxGeometry(.55,.28,19),stripeMat);s.position.set(0,.2,z);scene.add(s)}
 for(const x of [-17,17]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.6,.28,900),stripeMat);edge.position.set(x,.2,-280);scene.add(edge)}
-// Hills
 for(let i=0;i<75;i++){const h=12+Math.random()*65,r=18+Math.random()*60;const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.25+Math.random()*.08,.22,.25+Math.random()*.12)}));m.position.set((Math.random()>.5?1:-1)*(90+Math.random()*650),h/2-1,-Math.random()*1100);m.castShadow=true;scene.add(m)}
-// Trainer aircraft, nose points toward -Z
 const aircraft=new THREE.Group();scene.add(aircraft);const white=new THREE.MeshStandardMaterial({color:0xe6edf0,metalness:.2,roughness:.5}),blue=new THREE.MeshStandardMaterial({color:0x247d9b,metalness:.25,roughness:.4}),dark=new THREE.MeshStandardMaterial({color:0x333333,roughness:.85}),rubber=new THREE.MeshStandardMaterial({color:0x17191b,roughness:1});
 function box(parent,geo,mat,x,y,z){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-box(aircraft,new THREE.CylinderGeometry(.55,.72,7,16),white,0,0,0).rotation.x=Math.PI/2;
-box(aircraft,new THREE.ConeGeometry(.55,2.1,16),blue,0,0,-4.5).rotation.x=-Math.PI/2;
-box(aircraft,new THREE.BoxGeometry(13,.18,2.1),white,0,.05,-.4);
-box(aircraft,new THREE.BoxGeometry(3.5,.16,1.5),blue,0,.9,2.3);
-box(aircraft,new THREE.BoxGeometry(.18,1.4,1.8),blue,0,.7,2.7);
+box(aircraft,new THREE.CylinderGeometry(.55,.72,7,16),white,0,0,0).rotation.x=Math.PI/2;box(aircraft,new THREE.ConeGeometry(.55,2.1,16),blue,0,0,-4.5).rotation.x=-Math.PI/2;box(aircraft,new THREE.BoxGeometry(13,.18,2.1),white,0,.05,-.4);box(aircraft,new THREE.BoxGeometry(3.5,.16,1.5),blue,0,.9,2.3);box(aircraft,new THREE.BoxGeometry(.18,1.4,1.8),blue,0,.7,2.7);
 const prop=new THREE.Group();aircraft.add(prop);for(let i=0;i<2;i++){const b=box(prop,new THREE.BoxGeometry(.16,2.7,.13),blue,0,0,0);b.rotation.z=i*Math.PI/2}prop.position.z=-5.5;
 for(const x of [-1.4,1.4]){const leg=box(aircraft,new THREE.CylinderGeometry(.07,.07,1.4,8),dark,x,-.7,1);leg.rotation.z=x*.25;const wheel=box(aircraft,new THREE.CylinderGeometry(.42,.42,.18,16),rubber,x,-1.3,1);wheel.rotation.z=Math.PI/2}
-let pos=new THREE.Vector3(0,1.8,40),vel=new THREE.Vector3(),yaw=0,pitch=0,roll=0,throttle=0,rudder=0,aileron=0,elevator=0,brakes=true,started=false,gyro=false,camMode=0,crashed=false;const keys={};
-const mass=1050,g=9.81,wing=16.2,area=16.2,rho0=1.225;
-function reset(){pos.set(0,1.8,40);vel.set(0,0,0);yaw=pitch=roll=0;throttle=0;rudder=aileron=elevator=0;brakes=true;started=false;crashed=false;$('throttle').value=0;$('tout').textContent='0%';$('start').textContent='START';$('brakes').textContent='BRAKES ON';coach('Release brakes, advance throttle and build airspeed along the runway. Rotate gently near 55 knots.')}
+// Flight model: SI units, body-axis controls, aerodynamic forces and angular-rate dynamics.
+// Representative light single-engine trainer values; this is an educational approximation.
+const G=9.80665,MASS=1100,WING=16.2,SPAN=10.9,CHORD=1.49,AR=SPAN*SPAN/WING,EFF=.82;
+const RHO0=1.225,CD0=.032,CL0=.25,CL_SLOPE=5.25,CL_MAX=1.48,STALL=15*Math.PI/180,MAX_THRUST=2700;
+const IXX=1280,IYY=1550,IZZ=2100,GEAR_Y=1.8,RUNWAY={xmin:-16.5,xmax:16.5,zmin:-728,zmax:168};
+let pos=new THREE.Vector3(0,GEAR_Y,40),vel=new THREE.Vector3(),yaw=0,pitch=0,roll=0;
+let pRate=0,qRate=0,rRate=0,throttle=0,rudder=0,aileron=0,elevator=0,brakes=true,engine=false,gyro=false,camMode=0,crashed=false,airborne=false;
+let engineRpm=700,flightTime=0,score=0,wind=new THREE.Vector3(2.2,0,-1.1),gust=0;
+const keys={};let last=performance.now();
+const fwd=new THREE.Vector3(),right=new THREE.Vector3(),up=new THREE.Vector3(),qAtt=new THREE.Quaternion();
+function attitude(){qAtt.setFromEuler(new THREE.Euler(pitch,yaw,-roll,'YXZ'));fwd.set(0,0,-1).applyQuaternion(qAtt);right.set(1,0,0).applyQuaternion(qAtt);up.set(0,1,0).applyQuaternion(qAtt)}
 function coach(t){$('coach').innerHTML=t}
-function physics(dt){if(!started)return;const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const air=vel.clone(),speed=air.length(),alt=Math.max(0,pos.y),rho=rho0*Math.exp(-alt/8500),q=.5*rho*speed*speed;const rel=air.length()>1?air.clone().normalize():fwd.clone();const aoa=pitch-Math.atan2(vel.y,Math.max(.5,Math.abs(vel.dot(fwd))));let cl=clamp(.22+5.1*aoa,-1.1,1.45),stall=Math.abs(aoa)>.27;if(stall)cl*=.55;const lift=q*area*cl,drag=q*.035+lift*lift/(Math.max(.1,q*area* Math.PI*5.5*.82));const liftDir=new THREE.Vector3(0,1,0).applyAxisAngle(right,-pitch).applyAxisAngle(fwd,roll);const force=liftDir.multiplyScalar(lift).addScaledVector(fwd,throttle*3100).addScaledVector(rel,-drag).add(new THREE.Vector3(0,-mass*g,0));const accel=force.multiplyScalar(1/mass);vel.addScaledVector(accel,dt);if(brakes&&pos.y<2.3){vel.x*=Math.exp(-3*dt);vel.z*=Math.exp(-3*dt)}
-const authority=clamp(speed/32,0,1);roll=clamp(roll+aileron*authority*.9*dt,-1.05,1.05);pitch=clamp(pitch+elevator*authority*.48*dt,-.35,.48);yaw+=rudder*authority*.22*dt+Math.sin(roll)*Math.min(speed/90,1)*.22*dt;
-pos.addScaledVector(vel,dt);if(pos.y<1.8){pos.y=1.8;if(vel.y<0)vel.y=0;vel.x*=Math.exp(-.13*dt);vel.z*=Math.exp(-.13*dt);if(Math.abs(roll)>.9&&speed>22){crashed=true;coach('<b>Hard landing.</b> Excessive bank at ground contact. Reset and keep wings level.')}}aircraft.position.copy(pos);aircraft.rotation.order='YXZ';aircraft.rotation.y=yaw;aircraft.rotation.x=pitch;aircraft.rotation.z=-roll;prop.rotation.z+=dt*(20+throttle*45);return{speed,aoa:aoa*180/Math.PI,stall,forward:vel.dot(fwd)}}
-function update(d){const speed=vel.length(),kt=speed*1.94384,alt=pos.y*3.28084,hdg=(THREE.MathUtils.radToDeg(yaw)+360)%360;$('speed').innerHTML=Math.round(kt)+'<em> KT</em>';$('alt').innerHTML=Math.round(alt)+'<em> FT</em>';$('heading').innerHTML=String(Math.round(hdg)).padStart(3,'0')+'<em>°</em>';$('vs').innerHTML=Math.round(vel.y*196.85)+'<em> FPM</em>';$('aoa').innerHTML=(d?.aoa||0).toFixed(1)+'<em>°</em>';$('att').innerHTML=Math.round(roll*57.3)+' / '+Math.round(pitch*57.3)+'<em>°</em>';$('phase').childNodes[0].textContent=crashed?'FLIGHT ENDED':alt>80?'AIRBORNE':kt>42?'ROTATION / CLIMB':kt>5?'TAKEOFF ROLL':'PARKED';$('condition').textContent=crashed?'RESET REQUIRED':d?.stall?'STALL WARNING':brakes&&kt<1?'BRAKES SET · IDLE':kt<40?'ACCELERATING':'CONTROLS ACTIVE';
-if(!started||crashed)return;if(d?.stall)coach('<b>STALL WARNING.</b> Reduce pitch and angle of attack; ease the nose down.');else if(Math.abs(roll*57.3)>32)coach('<b>High bank.</b> Apply smooth opposite aileron to reduce bank.');else if(pos.y<3&&d?.forward>28&&pitch<.08)coach('<b>Rotate gently.</b> Apply a small aft yoke input for a shallow climb.');else if(pos.y>12&&vel.y<-.5)coach('<b>Descending.</b> Add power gradually and arrest the descent without exceeding 10° AoA.');else if(pos.y<3&&d?.speed<25&&throttle>.65)coach('Build airspeed and maintain runway alignment. Target <b>55 knots</b> before rotation.');else if(pos.y>10&&d?.speed>35)coach('Stable flight. Use small coordinated corrections and keep bank below <b>25°</b>.')}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.035);last=t;const d=physics(dt);const offset=camMode?new THREE.Vector3(0,35,42):new THREE.Vector3(Math.sin(yaw)*17,7,Math.cos(yaw)*23);camera.position.lerp(pos.clone().add(offset),1-Math.exp(-2.4*dt));camera.lookAt(pos.clone().add(new THREE.Vector3(0,1,-20)));update(d);renderer.render(scene,camera)}let last=performance.now();requestAnimationFrame(frame);
-$('throttle').oninput=e=>{throttle=+e.target.value/100;$('tout').textContent=e.target.value+'%'};$('rudder').oninput=e=>{rudder=+e.target.value/100;$('rout').textContent=e.target.value+'%'};
-$('start').onclick=()=>{started=true;brakes=false;$('brakes').textContent='BRAKES OFF';$('start').textContent='IN FLIGHT';coach('Power up progressively. Keep the aircraft aligned with the runway.')};$('brakes').onclick=()=>{brakes=!brakes;$('brakes').textContent=brakes?'BRAKES ON':'BRAKES OFF'};$('reset').onclick=reset;$('camera').onclick=()=>{camMode=1-camMode;$('camera').textContent=camMode?'ORBIT CAM':'CHASE CAM'};
-$('motion').onclick=async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('denied')}gyro=true;$('motion').textContent='MOTION ON'}catch(e){coach('Motion permission unavailable. Use the touch yoke or keyboard.')}};window.addEventListener('deviceorientation',e=>{if(gyro){aileron=clamp((e.gamma||0)/30,-1,1);elevator=clamp(-((e.beta||45)-45)/35,-1,1)}});
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();brakes=!brakes;$('brakes').textContent=brakes?'BRAKES ON':'BRAKES OFF'}});window.addEventListener('keyup',e=>keys[e.code]=false);setInterval(()=>{if(keys.KeyA)aileron=-.7;else if(keys.KeyD)aileron=.7;else if(!gyro)aileron=0;if(keys.KeyW)elevator=.65;else if(keys.KeyS)elevator=-.65;else if(!gyro)elevator=0;if(keys.KeyQ)rudder=-.6;else if(keys.KeyE)rudder=.6},30);
-let active=false;const yoke=$('yoke'),knob=$('knob');function move(e){if(!active)return;const r=yoke.getBoundingClientRect(),dx=clamp((e.clientX-r.left-r.width/2)/(r.width*.35),-1,1),dy=clamp((e.clientY-r.top-r.height/2)/(r.height*.35),-1,1);aileron=dx;elevator=-dy*.7;knob.style.left=(29+dx*18)+'px';knob.style.top=(29+dy*18)+'px'}yoke.onpointerdown=e=>{active=true;yoke.setPointerCapture(e.pointerId);move(e)};yoke.onpointermove=move;yoke.onpointerup=yoke.onpointercancel=()=>{active=false;aileron=elevator=0;knob.style.left='29px';knob.style.top='29px'};
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});reset();
+function reset(){pos.set(0,GEAR_Y,40);vel.set(0,0,0);yaw=pitch=roll=pRate=qRate=rRate=0;throttle=0;rudder=aileron=elevator=0;brakes=true;engine=false;engineRpm=700;crashed=airborne=false;flightTime=0;score=0;$('throttle').value=0;$('tout').textContent='0%';$('start').textContent='START ENGINE';$('brakes').textContent='BRAKES ON';$('rudder').value=0;$('rout').textContent='0%';coach('Pre-flight: start the engine, set throttle to 0%, check runway alignment, then release brakes. Accelerate smoothly; rotate near 55 knots.')}
+function aerodynamicState(dt){
+ attitude();const airVel=vel.clone().sub(wind);const speed=airVel.length(),horizontal=Math.hypot(airVel.x,airVel.z);
+ const rho=RHO0*Math.exp(-Math.max(0,pos.y)/8500),qbar=.5*rho*speed*speed;
+ const gamma=Math.atan2(airVel.y,Math.max(.01,horizontal));
+ const alpha=THREE.MathUtils.euclideanModulo(pitch-gamma+Math.PI,Math.PI*2)-Math.PI;
+ let cl=CL0+CL_SLOPE*alpha;const stalled=Math.abs(alpha)>STALL;
+ if(Math.abs(alpha)>STALL){const excess=Math.abs(alpha)-STALL;cl=Math.sign(alpha)*(CL_MAX*Math.max(.12,1-excess/(27*Math.PI/180)));}
+ cl=clamp(cl,-.95,CL_MAX);
+ const induced=cl*cl/(Math.PI*AR*EFF),cd=CD0+induced;
+ const lift=qbar*WING*cl,drag=qbar*WING*cd;
+ // Lift is perpendicular to the relative airflow and follows the banked wing plane.
+ const liftDir=up.clone().addScaledVector(airVel.clone().normalize(),-up.dot(airVel.clone().normalize())).normalize();
+ if(!Number.isFinite(liftDir.x))liftDir.set(0,1,0);
+ const liftForce=liftDir.multiplyScalar(lift),dragForce=airVel.lengthSq()>0?airVel.clone().normalize().multiplyScalar(-drag):new THREE.Vector3();
+ const thrust=engine?MAX_THRUST*clamp((engineRpm-700)/1900,0,1):0;
+ const thrustForce=fwd.clone().multiplyScalar(thrust);
+ const gravity=new THREE.Vector3(0,-MASS*G,0);
+ const total=liftForce.add(dragForce).add(thrustForce).add(gravity);
+ // Ground contact supplies the missing normal force until lift can support the aircraft.
+ if(pos.y<=GEAR_Y+.03&&total.y< MASS*G)total.y=Math.max(total.y,0);
+ // Rolling resistance and brake force act only while the wheels are on the runway.
+ const onGround=pos.y<=GEAR_Y+.04&&!airborne;
+ if(onGround){const horizontalVel=new THREE.Vector3(vel.x,0,vel.z),v=horizontalVel.length();if(v>0){const rolling=brakes?MASS*G*1.15:Math.min(MASS*G*.025,v*85);total.add(horizontalVel.normalize().multiplyScalar(-rolling));}}
+ const accel=total.multiplyScalar(1/MASS);vel.addScaledVector(accel,dt);
+ // Aerodynamic control moments grow with dynamic pressure; controls are ineffective at very low speed.
+ const controlQ=qbar*WING,controlScale=controlQ/(controlQ+1800);
+ const pitchMoment=elevator*controlScale*3900-qRate*900;
+ const rollMoment=aileron*controlScale*5100-pRate*1100;
+ const yawMoment=rudder*controlScale*1700-rRate*800;
+ qRate+=(pitchMoment/IYY)*dt;pRate+=(rollMoment/IXX)*dt;rRate+=(yawMoment/IZZ)*dt;
+ // Damping and coordinated-turn yaw coupling.
+ const turnRate=G*Math.tan(roll)/Math.max(12,horizontal);
+ rRate+=clamp(turnRate-rRate,-.35,.35)*.18*dt;
+ pRate=clamp(pRate,-1.4,1.4);qRate=clamp(qRate,-.8,.8);rRate=clamp(rRate,-.65,.65);
+ roll=clamp(roll+pRate*dt,-1.35,1.35);pitch=clamp(pitch+qRate*dt,-.55,.65);yaw+=rRate*dt;
+ // Gusts vary slowly and add crosswind turbulence without teleporting the aircraft.
+ gust+=(Math.random()-.5)*.035;gust=clamp(gust,-.9,.9);
+ const windNow=wind.clone().add(new THREE.Vector3(gust*.45,0,gust*.2));
+ return {speed,kt:speed*1.94384,alpha:alpha*180/Math.PI,stall:stalled,rho,qbar,lift,drag,thrust,gamma,wind:windNow,onGround};
+}
+function crash(reason){if(crashed)return;crashed=true;brakes=true;coach('<b>FLIGHT INCIDENT.</b> '+reason+' Reset to try again.');}
+function rules(d){
+ const onRunway=pos.x>RUNWAY.xmin&&pos.x<RUNWAY.xmax&&pos.z>RUNWAY.zmin&&pos.z<RUNWAY.zmax;
+ if(!airborne&&d.onGround&&d.kt>18&&!onRunway){crash('Runway excursion: keep the aircraft inside the runway edges during the takeoff roll.');return}
+ if(!airborne&&d.onGround&&Math.abs(roll)>22*Math.PI/180&&d.kt>25){crash('Wing strike risk: keep wings level during takeoff and landing.');return}
+ if(airborne&&pos.y<GEAR_Y+1&&Math.abs(vel.y)>4.5){crash('Hard landing: target a descent rate below 500 feet per minute at touchdown.');return}
+ if(airborne&&pos.y<GEAR_Y+1&&Math.abs(roll)>20*Math.PI/180){crash('Unstable landing: touchdown with wings nearly level.');return}
+ if(airborne&&pos.y<GEAR_Y+1&&d.kt<42){crash('Low-speed touchdown: maintain a safe approach speed above stall.');return}
+ if(airborne&&pos.y<GEAR_Y+1&&onRunway){airborne=false;pos.y=GEAR_Y;vel.y=0;brakes=false;score+=100;coach('<b>LANDING COMPLETE.</b> Maintain directional control, reduce throttle and apply brakes after touchdown.');}
+ if(pos.y>GEAR_Y+1)airborne=true;
+ if(airborne&&pos.y<GEAR_Y+.3&& !onRunway){crash('Off-field landing. Align with the runway before descending below 100 feet.');return}
+}
+function physics(dt){
+ if(!engine||crashed)return null;
+ flightTime+=dt;engineRpm+=(700+throttle*1900-engineRpm)*Math.min(1,dt*1.8);
+ const d=aerodynamicState(dt);
+ pos.addScaledVector(vel,dt);
+ if(pos.y<GEAR_Y){
+   const impact=Math.abs(vel.y);pos.y=GEAR_Y;
+   if(airborne&&impact>4.5){crash('Excessive vertical impact speed. Establish a shallow, stabilized flare.');return d}
+   if(vel.y<0)vel.y=0;
+   if(!airborne){vel.x*=Math.exp(-.15*dt);vel.z*=Math.exp(-.08*dt)}
+ }
+ if(pos.y>GEAR_Y+.6)airborne=true;
+ rules(d);
+ aircraft.position.copy(pos);attitude();aircraft.quaternion.copy(qAtt);
+ prop.rotation.z+=dt*(engineRpm*.055);
+ return d;
+}
+function update(d){
+ const air=vel.length(),kt=air*1.94384,alt=Math.max(0,pos.y-GEAR_Y)*3.28084,hdg=(THREE.MathUtils.radToDeg(yaw)+360)%360;
+ $('speed').innerHTML=Math.round(kt)+'<em> KT</em>';$('alt').innerHTML=Math.round(alt)+'<em> FT</em>';$('heading').innerHTML=String(Math.round(hdg)).padStart(3,'0')+'<em>°</em>';
+ $('vs').innerHTML=Math.round(vel.y*196.85)+'<em> FPM</em>';$('aoa').innerHTML=(d?.alpha||0).toFixed(1)+'<em>°</em>';$('att').innerHTML=Math.round(roll*57.3)+' / '+Math.round(pitch*57.3)+'<em>°</em>';
+ let phase=crashed?'INCIDENT':!engine?'PREFLIGHT':airborne?(alt>500?'CLIMB / CRUISE':'AIRBORNE'):kt>40?'TAKEOFF ROLL':kt>4?'TAXI':'PARKED';
+ $('phase').childNodes[0].textContent=phase;$('condition').textContent=crashed?'RESET REQUIRED':d?.stall?'STALL · LOWER NOSE':brakes&&kt<1?'PARKING BRAKE SET':engine?'ENGINE '+Math.round(engineRpm)+' RPM':'ENGINE OFF';
+ if(!engine||crashed)return;
+ if(d?.stall)coach('<b>STALL WARNING.</b> Angle of attack is too high. Reduce back pressure, lower the nose and add power as required; do not pull harder.');
+ else if(!airborne&&kt>42)coach('<b>ROTATION SPEED.</b> Ease back gently. Avoid abrupt pitch inputs; let the aircraft accelerate and climb.');
+ else if(!airborne&&kt>5&&Math.abs(pos.x)>4)coach('<b>RUNWAY ALIGNMENT.</b> Use small rudder corrections to keep the nose on the centreline.');
+ else if(airborne&&Math.abs(roll)>30*Math.PI/180)coach('<b>STEEP BANK.</b> Reduce bank smoothly; steep turns increase load factor and stall speed.');
+ else if(airborne&&vel.y<-.9&&alt<300)coach('<b>LOW APPROACH.</b> Add power smoothly and avoid a steep descent close to the ground.');
+ else if(airborne&&Math.abs(d.alpha)>10)coach('<b>HIGH ANGLE OF ATTACK.</b> Reduce pitch demand and preserve airspeed.');
+ else if(!airborne&&kt<40&&throttle>.65)coach('Takeoff roll: hold the centreline, keep wings level and accelerate toward <b>55 knots</b>.');
+ else if(airborne)coach('Stable flight. Make small coordinated corrections. Maintain airspeed, monitor vertical speed and avoid abrupt control inputs.');
+}
+function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.03);last=t;const d=physics(dt);const offset=camMode?new THREE.Vector3(0,35,42):new THREE.Vector3(-fwd.x*20+right.x*2,7,-fwd.z*20+right.z*2);camera.position.lerp(pos.clone().add(offset),1-Math.exp(-2.4*dt));camera.lookAt(pos.clone().add(fwd.clone().multiplyScalar(18)).add(new THREE.Vector3(0,1,0)));update(d);renderer.render(scene,camera)}
+requestAnimationFrame(frame);
+$('throttle').oninput=e=>{throttle=+e.target.value/100;$('tout').textContent=e.target.value+'%'};
+$('rudder').oninput=e=>{rudder=+e.target.value/100;$('rout').textContent=e.target.value+'%'};
+$('start').onclick=()=>{if(crashed)return;engine=!engine;$('start').textContent=engine?'STOP ENGINE':'START ENGINE';coach(engine?'Engine running. Release parking brakes, advance throttle gradually and maintain runway centreline.':'Engine stopped. Aircraft secured.');if(!engine){throttle=0;$('throttle').value=0;$('tout').textContent='0%'}};
+$('brakes').onclick=()=>{brakes=!brakes;$('brakes').textContent=brakes?'BRAKES ON':'BRAKES OFF'};
+$('reset').onclick=reset;$('camera').onclick=()=>{camMode=1-camMode;$('camera').textContent=camMode?'ORBIT CAM':'CHASE CAM'};
+$('motion').onclick=async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('denied')}gyro=true;$('motion').textContent='MOTION ON'}catch(e){coach('Motion permission unavailable. Use the touch yoke or keyboard.')}};
+window.addEventListener('deviceorientation',e=>{if(gyro){aileron=clamp((e.gamma||0)/30,-1,1);elevator=clamp(-((e.beta||45)-45)/35,-1,1)}});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();brakes=!brakes;$('brakes').textContent=brakes?'BRAKES ON':'BRAKES OFF'}});
+window.addEventListener('keyup',e=>keys[e.code]=false);
+setInterval(()=>{if(keys.KeyA)aileron=-.7;else if(keys.KeyD)aileron=.7;else if(!gyro)aileron=0;if(keys.KeyW)elevator=.65;else if(keys.KeyS)elevator=-.65;else if(!gyro)elevator=0;if(keys.KeyQ)rudder=-.6;else if(keys.KeyE)rudder=.6;else if(!document.activeElement.matches('input')){if(!keys.KeyQ&&!keys.KeyE)rudder=0}},30);
+let active=false;const yoke=$('yoke'),knob=$('knob');
+function move(e){if(!active)return;const r=yoke.getBoundingClientRect(),dx=clamp((e.clientX-r.left-r.width/2)/(r.width*.35),-1,1),dy=clamp((e.clientY-r.top-r.height/2)/(r.height*.35),-1,1);aileron=dx;elevator=-dy*.7;knob.style.left=(29+dx*18)+'px';knob.style.top=(29+dy*18)+'px'}
+yoke.onpointerdown=e=>{active=true;yoke.setPointerCapture(e.pointerId);move(e)};yoke.onpointermove=move;yoke.onpointerup=yoke.onpointercancel=()=>{active=false;aileron=elevator=0;knob.style.left='29px';knob.style.top='29px'};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+reset();
 </script></body></html>
