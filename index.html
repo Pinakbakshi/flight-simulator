@@ -101,8 +101,8 @@ function rules(d){
  if(airborne&&pos.y<GEAR_Y+.3&& !onRunway){crash('Off-field landing. Align with the runway before descending below 100 feet.');return}
 }
 function physics(dt){
- if(!engine||crashed)return null;
- flightTime+=dt;engineRpm+=(700+throttle*1900-engineRpm)*Math.min(1,dt*1.8);
+ if(crashed)return null;
+ flightTime+=dt;engineRpm+=((engine?700+throttle*1900:0)-engineRpm)*Math.min(1,dt*1.8);
  const d=aerodynamicState(dt);
  pos.addScaledVector(vel,dt);
  if(pos.y<GEAR_Y){
@@ -142,9 +142,8 @@ $('brakes').onclick=()=>{brakes=!brakes;$('brakes').textContent=brakes?'BRAKES O
 $('reset').onclick=reset;$('camera').onclick=()=>{camMode=1-camMode;$('camera').textContent=camMode?'ORBIT CAM':'CHASE CAM'};
 $('motion').onclick=async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('denied')}gyro=true;$('motion').textContent='MOTION ON'}catch(e){coach('Motion permission unavailable. Use the touch yoke or keyboard.')}};
 window.addEventListener('deviceorientation',e=>{if(gyro){aileron=clamp((e.gamma||0)/30,-1,1);elevator=clamp(-((e.beta||45)-45)/35,-1,1)}});
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();brakes=!brakes;$('brakes').textContent=brakes?'BRAKES ON':'BRAKES OFF'}});
-window.addEventListener('keyup',e=>keys[e.code]=false);
-setInterval(()=>{if(keys.KeyA)aileron=-.7;else if(keys.KeyD)aileron=.7;else if(!gyro)aileron=0;if(keys.KeyW)elevator=.65;else if(keys.KeyS)elevator=-.65;else if(!gyro)elevator=0;if(keys.KeyQ)rudder=-.6;else if(keys.KeyE)rudder=.6;else if(!document.activeElement.matches('input')){if(!keys.KeyQ&&!keys.KeyE)rudder=0}},30);
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();brakes=!brakes;$('brakes').textContent=brakes?'BRAKES ON':'BRAKES OFF'}if(e.code==='KeyA')aileron=-.7;if(e.code==='KeyD')aileron=.7;if(e.code==='KeyW')elevator=.65;if(e.code==='KeyS')elevator=-.65;if(e.code==='KeyQ')rudder=-.6;if(e.code==='KeyE')rudder=.6});
+window.addEventListener('keyup',e=>{keys[e.code]=false;if(['KeyA','KeyD'].includes(e.code)&&!gyro&&!active)aileron=0;if(['KeyW','KeyS'].includes(e.code)&&!gyro&&!active)elevator=0;if(['KeyQ','KeyE'].includes(e.code))rudder=+$('rudder').value/100});
 let active=false;const yoke=$('yoke'),knob=$('knob');
 function move(e){if(!active)return;const r=yoke.getBoundingClientRect(),dx=clamp((e.clientX-r.left-r.width/2)/(r.width*.35),-1,1),dy=clamp((e.clientY-r.top-r.height/2)/(r.height*.35),-1,1);aileron=dx;elevator=-dy*.7;knob.style.left=(29+dx*18)+'px';knob.style.top=(29+dy*18)+'px'}
 yoke.onpointerdown=e=>{active=true;yoke.setPointerCapture(e.pointerId);move(e)};yoke.onpointermove=move;yoke.onpointerup=yoke.onpointercancel=()=>{active=false;aileron=elevator=0;knob.style.left='29px';knob.style.top='29px'};
