@@ -47,3 +47,7 @@ Three.js is loaded from jsDelivr, so the app needs an internet connection. Devic
 ## Development workspace
 
 See [chat-gpt-gpt-6/](chat-gpt-gpt-6/) for the feature log, changelog, roadmap and development notes.
+
+## Portfolio context
+
+Flight Deck is an educational browser-based simulator prototype. The aerodynamic and operational limitations documented above are intentional: it is not certified training software and must not be used for real-world flight instruction.
